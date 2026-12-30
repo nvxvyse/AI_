@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luna - Friendly AI Companion</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ZmSlI9OdD4o0xPOJJOmYjuGBMiPE-ikjhGFIOjtE30WIjnqdbZGOzxDTES_1SYmnlOKhsA0K_qrY2UmQvdMm_v-nz4POPbRJ7GS6YdJ1AHdENq6e3O5YJ72-7K69l0qwCfAXwA1Dcq0KriyypKjFDmvG28_a8M2nMsNvVYL5Cya2vYDsCAXYs5e3_wfz2CXW6u_3sAfGrb11GWjgPvRVTWYEx-qAPjwrIW2iJ5RwFKmAJ9r2AQwHht5aasHDnvJKHWMVQZ-YAgai4LHJaOcYG5cwTP4ahI2_RQbthBuMkYBMA4-Y5FaTXneG7jI0mCWB" charset="UTF-8"></script><script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .orb-pulse {
+      animation: orbBreath 3s ease-in-out infinite;
+    }
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 28px rgba(139, 92, 246, 0.45)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 46px rgba(56, 189, 248, 0.65)); }
+    }
+    .orb-listening {
+      animation: orbListen 1.2s ease-in-out infinite;
+    }
+    @keyframes orbListen {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 35px rgba(52, 211, 153, 0.6)); }
+      50% { transform: scale(1.13); filter: drop-shadow(0 0 60px rgba(52, 211, 153, 0.9)); }
+    }
+    .orb-speaking {
+      animation: orbSpeak 0.7s ease-in-out infinite;
+    }
+    @keyframes orbSpeak {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 35px rgba(244, 114, 182, 0.65)); }
+      50% { transform: scale(1.16); filter: drop-shadow(0 0 65px rgba(167, 139, 250, 0.95)); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full max-w-md mx-auto bg-slate-950 border-x border-slate-800/50 relative shadow-2xl">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between px-4 py-3 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80 z-20 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-500 via-fuchsia-500 to-sky-400 flex items-center justify-center shadow-lg">
+        <span class="text-white font-bold text-sm" id="avatarInitial">L</span>
+      </div>
+      <div>
+        <h1 class="font-semibold text-sm text-white leading-tight" id="aiNameDisplay">Luna</h1>
+        <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="statusBadge">Online · Friendly</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="toggleModeBtn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-violet-600/20 text-violet-300 border border-violet-500/30 hover:bg-violet-600/30 transition flex items-center gap-1.5">
+        <span id="modeIcon">🎙️</span>
+        <span id="modeText">Voice</span>
+      </button>
+      <button id="settingsBtn" class="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Settings">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Chat View -->
+  <main id="chatView" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 no-scrollbar flex flex-col">
+    <!-- Quick Starter Chips -->
+    <div id="startersContainer" class="pt-4 pb-2 space-y-3">
+      <div class="text-center space-y-1 mb-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-violet-500 via-fuchsia-500 to-sky-400 opacity-90 blur-[1px] mb-2"></div>
+        <h2 class="text-lg font-semibold text-white">Hey! Ready to chat?</h2>
+        <p class="text-xs text-slate-400 max-w-[260px] mx-auto">I can reply to any message or talk with you using voice. Tap settings (⚙️) to add your Gemini API key.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button class="starter-chip text-left text-xs px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/50 text-slate-200 transition">Hey! How's your day going?</button>
+        <button class="starter-chip text-left text-xs px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/50 text-slate-200 transition">Tell me something interesting or funny.</button>
+        <button class="starter-chip text-left text-xs px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/50 text-slate-200 transition">Let's just hang out and talk about games.</button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="messagesList" class="space-y-3 pb-2"></div>
+  </main>
+
+  <!-- Voice Mode View (Hidden by default) -->
+  <main id="voiceView" class="flex-1 hidden flex-col items-center justify-between px-6 py-10 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+    <div class="text-center space-y-1">
+      <p id="voiceStateLabel" class="text-sm font-medium text-slate-300 tracking-wide">Tap the mic to talk</p>
+      <p id="voiceTranscript" class="text-xs text-slate-500 max-w-[280px] min-h-[36px] line-clamp-2"></p>
+    </div>
+
+    <!-- Animated Glowing Orb -->
+    <div class="relative flex items-center justify-center my-auto">
+      <button id="orbButton" class="w-44 h-44 rounded-full bg-gradient-to-tr from-violet-600 via-fuchsia-500 to-sky-400 orb-pulse flex items-center justify-center shadow-2xl focus:outline-none active:scale-95 transition-transform">
+        <div class="w-36 h-36 rounded-full bg-slate-950/30 backdrop-blur-sm flex items-center justify-center border border-white/20">
+          <span id="orbIcon" class="text-5xl">🎙️</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="w-full space-y-3 text-center">
+      <p id="voiceReplyPreview" class="text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 min-h-[48px] flex items-center justify-center leading-relaxed">
+        I'm listening whenever you're ready!
+      </p>
+      <div class="flex items-center justify-center gap-4">
+        <button id="stopSpeakBtn" class="px-4 py-2 rounded-full text-xs bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Stop Speaking</button>
+        <button id="backToChatBtn" class="px-4 py-2 rounded-full text-xs bg-violet-600 text-white hover:bg-violet-500 transition">Back to Chat</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chat Input Footer -->
+  <footer id="chatFooter" class="p-3 bg-slate-900/90 backdrop-blur-md border-t border-slate-800/80 shrink-0">
+    <form id="chatForm" class="flex items-center gap-2">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Type a message..."
+        autocomplete="off"
+        class="flex-1 bg-slate-950 text-sm text-white placeholder-slate-500 rounded-full px-4 py-2.5 border border-slate-800 focus:outline-none focus:border-violet-500 transition"
+      />
+      <button
+        type="submit"
+        id="sendBtn"
+        class="w-10 h-10 rounded-full bg-violet-600 hover:bg-violet-500 active:scale-95 text-white flex items-center justify-center transition shadow-lg shrink-0"
+      >
+        ➤
+      </button>
+    </form>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-base text-white">Companion Settings</h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Companion Name</label>
+          <input id="settingName" type="text" value="Luna" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Personality</label>
+          <select id="settingPersonality" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-violet-500">
+            <option value="warm">Warm & Friendly (Default)</option>
+            <option value="funny">Witty & Funny</option>
+            <option value="chill">Chill & Relaxed</option>
+            <option value="motivator">Supportive Motivator</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Gemini API Key (stored only on your phone)</label>
+          <input id="settingApiKey" type="password" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-violet-500" />
+          <p class="text-[10px] text-slate-500 mt-1">
+            Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" class="text-violet-400 underline">aistudio.google.com</a>. Never commit your key to GitHub!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button id="clearChatBtn" class="text-xs text-rose-400 hover:text-rose-300 transition">Clear Chat</button>
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Personality Presets ----
+    const PERSONALITIES = {
+      warm: "warm, empathetic, friendly, and conversational. Keep replies concise and natural like a close friend texting or talking.",
+      funny: "playful, witty, lighthearted, and funny. Toss in casual jokes or clever banter while staying genuinely helpful.",
+      chill: "relaxed, laid-back, calm, and casual. Speak like a chill friend hanging out.",
+      motivator: "encouraging, upbeat, supportive, and positive. Hype the user up and keep them motivated."
+    };
+
+    // ---- State ----
+    let state = {
+      name: localStorage.getItem('ai_name') || 'Luna',
+      personality: localStorage.getItem('ai_personality') || 'warm',
+      apiKey: localStorage.getItem('gemini_api_key') || '',
+      messages: [],
+      mode: 'chat', // 'chat' | 'voice'
+      isListening: false,
+      isSpeaking: false,
+      recognition: null
+    };
+
+    // ---- DOM Elements ----
+    const avatarInitial = document.getElementById('avatarInitial');
+    const aiNameDisplay = document.getElementById('aiNameDisplay');
+    const statusBadge = document.getElementById('statusBadge');
+    const chatView = document.getElementById('chatView');
+    const voiceView = document.getElementById('voiceView');
+    const chatFooter = document.getElementById('chatFooter');
+    const toggleModeBtn = document.getElementById('toggleModeBtn');
+    const modeIcon = document.getElementById('modeIcon');
+    const modeText = document.getElementById('modeText');
+    const startersContainer = document.getElementById('startersContainer');
+    const messagesList = document.getElementById('messagesList');
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const settingName = document.getElementById('settingName');
+    const settingPersonality = document.getElementById('settingPersonality');
+    const settingApiKey = document.getElementById('settingApiKey');
+
+    const orbButton = document.getElementById('orbButton');
+    const orbIcon = document.getElementById('orbIcon');
+    const voiceStateLabel = document.getElementById('voiceStateLabel');
+    const voiceTranscript = document.getElementById('voiceTranscript');
+    const voiceReplyPreview = document.getElementById('voiceReplyPreview');
+    const stopSpeakBtn = document.getElementById('stopSpeakBtn');
+    const backToChatBtn = document.getElementById('backToChatBtn');
+
+    // ---- UI Helpers ----
+    function syncHeader() {
+      aiNameDisplay.textContent = state.name;
+      avatarInitial.textContent = state.name.charAt(0).toUpperCase() || 'L';
+      const labelMap = { warm: 'Friendly', funny: 'Witty', chill: 'Chill', motivator: 'Motivator' };
+      statusBadge.textContent = `Online · ${labelMap[state.personality] || 'Friendly'}`;
+    }
+
+    function appendMessage(role, text) {
+      startersContainer.classList.add('hidden');
+      state.messages.push({ role, text });
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[82%] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-sm bg-violet-600 text-white shadow'
+        : 'max-w-[82%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-sm bg-slate-900 border border-slate-800 text-slate-100 shadow leading-relaxed';
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      messagesList.appendChild(wrapper);
+      chatView.scrollTop = chatView.scrollHeight;
+    }
+
+    function setOrbState(mode) {
+      orbButton.classList.remove('orb-pulse', 'orb-listening', 'orb-speaking');
+      if (mode === 'listening') {
+        orbButton.classList.add('orb-listening');
+        orbIcon.textContent = '👂';
+        voiceStateLabel.textContent = 'Listening...';
+      } else if (mode === 'speaking') {
+        orbButton.classList.add('orb-speaking');
+        orbIcon.textContent = '💬';
+        voiceStateLabel.textContent = `${state.name} is speaking...`;
+      } else {
+        orbButton.classList.add('orb-pulse');
+        orbIcon.textContent = '🎙️';
+        voiceStateLabel.textContent = 'Tap the mic to talk';
+      }
+    }
+
+    // ---- Gemini API Call ----
+    async function getAIReply(userText) {
+      if (!state.apiKey) {
+        return `Hey! I'd love to reply properly — tap the ⚙️ Settings icon at the top right and paste your free Gemini API key to wake me up!`;
+      }
+
+      const systemInstruction = `Your name is ${state.name}. You are ${PERSONALITIES[state.personality] || PERSONALITIES.warm} Never use markdown formatting like asterisks or bullet lists when replying, so your voice sounds completely natural.`;
+
+      const contents = state.messages.slice(-10).map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (data.error) {
+          return `Oops, API error: ${data.error.message}`;
+        }
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Hmm, I didn't catch that. Say it again?";
+      } catch (err) {
+        return "Network issue — couldn't reach Gemini right now. Check your internet connection!";
+      }
+    }
+
+    // ---- Text-to-Speech ----
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      utter.pitch = 1.05;
+      utter.onstart = () => {
+        state.isSpeaking = true;
+        setOrbState('speaking');
+      };
+      utter.onend = () => {
+        state.isSpeaking = false;
+        if (!state.isListening) setOrbState('idle');
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ---- Speech Recognition ----
+    function initRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return null;
+      const rec = new SpeechRecognition();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        state.isListening = true;
+        setOrbState('listening');
+      };
+
+      rec.onresult = async (event) => {
+        const transcript = Array.from(event.results)
+          .map(r => r[0].transcript)
+          .join('');
+        voiceTranscript.textContent = `"${transcript}"`;
+
+        if (event.results[0].isFinal) {
+          rec.stop();
+          state.isListening = false;
+          setOrbState('idle');
+          appendMessage('user', transcript);
+          voiceReplyPreview.textContent = 'Thinking...';
+          const reply = await getAIReply(transcript);
+          appendMessage('assistant', reply);
+          voiceReplyPreview.textContent = reply;
+          speakText(reply);
+        }
+      };
+
+      rec.onerror = () => {
+        state.isListening = false;
+        setOrbState('idle');
+      };
+
+      rec.onend = () => {
+        state.isListening = false;
+        if (!state.isSpeaking) setOrbState('idle');
+      };
+
+      return rec;
+    }
+
+    // ---- Mode Switching ----
+    function switchMode(target) {
+      state.mode = target;
+      if (target === 'voice') {
+        chatView.classList.add('hidden');
+        chatFooter.classList.add('hidden');
+        voiceView.classList.remove('hidden');
+        voiceView.classList.add('flex');
+        modeIcon.textContent = '💬';
+        modeText.textContent = 'Chat';
+      } else {
+        voiceView.classList.add('hidden');
+        voiceView.classList.remove('flex');
+        chatView.classList.remove('hidden');
+        chatFooter.classList.remove('hidden');
+        modeIcon.textContent = '🎙️';
+        modeText.textContent = 'Voice';
+        window.speechSynthesis?.cancel();
+        if (state.recognition && state.isListening) state.recognition.stop();
+      }
+    }
+
+    // ---- Event Listeners ----
+    toggleModeBtn.addEventListener('click', () => {
+      switchMode(state.mode === 'chat' ? 'voice' : 'chat');
+    });
+
+    backToChatBtn.addEventListener('click', () => switchMode('chat'));
+
+    stopSpeakBtn.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      state.isSpeaking = false;
+      setOrbState('idle');
+    });
+
+    orbButton.addEventListener('click', () => {
+      if (state.isSpeaking) {
+        window.speechSynthesis?.cancel();
+        state.isSpeaking = false;
+      }
+      if (!state.recognition) state.recognition = initRecognition();
+      if (!state.recognition) {
+        voiceReplyPreview.textContent = 'Voice recognition is not supported in this browser. Try Chrome on Android or Safari on iOS.';
+        return;
+      }
+      if (state.isListening) {
+        state.recognition.stop();
+      } else {
+        voiceTranscript.textContent = '';
+        try {
+          state.recognition.start();
+        } catch (e) {}
+      }
+    });
+
+    async function handleSendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      messageInput.value = '';
+      appendMessage('user', clean);
+
+      const typingEl = document.createElement('div');
+      typingEl.className = 'flex justify-start';
+      typingEl.innerHTML = `<div class="rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 text-slate-400">Typing...</div>`;
+      messagesList.appendChild(typingEl);
+      chatView.scrollTop = chatView.scrollHeight;
+
+      const reply = await getAIReply(clean);
+      typingEl.remove();
+      appendMessage('assistant', reply);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSendMessage(messageInput.value);
+    });
+
+    document.querySelectorAll('.starter-chip').forEach(btn => {
+      btn.addEventListener('click', () => handleSendMessage(btn.textContent));
+    });
+
+    // Settings Modal
+    settingsBtn.addEventListener('click', () => {
+      settingName.value = state.name;
+      settingPersonality.value = state.personality;
+      settingApiKey.value = state.apiKey;
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      state.name = settingName.value.trim() || 'Luna';
+      state.personality = settingPersonality.value;
+      state.apiKey = settingApiKey.value.trim();
+
+      localStorage.setItem('ai_name', state.name);
+      localStorage.setItem('ai_personality', state.personality);
+      localStorage.setItem('gemini_api_key', state.apiKey);
+
+      syncHeader();
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    clearChatBtn.addEventListener('click', () => {
+      state.messages = [];
+      messagesList.innerHTML = '';
+      startersContainer.classList.remove('hidden');
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    // Initialize
+    syncHeader();
+  </script>
+</body>
+</html>
